@@ -38,6 +38,19 @@ A limit can stop a model in the middle of a sentence, and the meter can lag behi
 2. **Under 25 % left of the five hours:** start nothing large with that model. Give it a small task, or give the task to the other one. Run `kvote.py` again before each large start, and start one large Codex job at a time: three at once used half of the five hours in under ten minutes.
 3. **Around 15 % left:** finish the part in progress, update the file, stop. Two things make sure it is noticed: start `/usr/bin/python3 -I "$HOME/.claude/skills/team/kvotevakt.py" begge` in the background together with a large job (it warns the user at 25 % and ends at 15 %, and its end is your signal), and tell the builder in the prompt to run `kvote.py` after each finished part and stop by itself at 15 %. The other model goes on in the same branch and folder. Make sure the first one has stopped before the second starts: only one writes at a time.
 4. **The one that takes over checks for itself:** read the file and `git diff`, then run the tests again. The file says what was meant, the code says what is true.
+   **No idle time when one model is stopped.** Run `kvote.py`, look at what the *other* model has left and when both reset, and take the first row that fits:
+
+   | Situation | Do this |
+   |---|---|
+   | Both are low | Point 5 |
+   | Other approved work does not depend on the stopped job | The model with quota takes that work now. The stopped job resumes in its own session when the limit opens (background command with `resume`), because it still has its context |
+   | The stopped job blocks everything else, and little is left of it | The other model finishes it now, from the handover file and `git diff`, not from the chat |
+   | It blocks everything else, much is left, and the limit opens within 30 minutes | Wait for it; let the other model prepare the next step: tests, docs, pictures, the pull request text |
+   | It blocks everything else, much is left, and the wait is longer | Hand over if the other model has more than 25 % of its five hours. Under that, only small jobs |
+   | The other model has a lot left and resets soon | Give it the largest approved job first, and up to two writers in separate worktrees |
+   | A model is out for the week | The other one builds everything. For an ordinary change, a new subagent that has not seen the work reviews it, and the report says that it was the same model. Risky changes follow point 6 |
+
+   A review waits for the model that did not write the code, but the work does not: go on with the next job in another worktree while the review is pending, and merge when it is done. Heavy test suites still run one at a time.
 5. **Both low:** let the work wait until the first limit opens, and tell the user when that is. A stopped Codex run goes on with `codex exec <same options> resume <session id> "<go on>"`; the id is at the top of its log.
 6. **Risk does not change hands:** login, permissions, migrations, account data and money still get a review by the model that did not write the code. If both wrote, each reviews the other's part.
 

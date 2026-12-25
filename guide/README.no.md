@@ -74,6 +74,8 @@ To regler gjør at det virker:
 ## Mest mulig ut av to abonnement
 
 - **Bruk først det som utløper først.** Kvote som er igjen når uken eller de fem timene nullstilles, er borte. Er det godkjent arbeid og under en time til nullstilling, starter en gjennomgang som bare leser, med en gang. Ingenting går tapt om den stopper, og den kan fortsette etterpå.
+- **Ingen dødtid.** Når en modell stopper, ser jeg på hva den andre har igjen. Har den kvote, tar den neste godkjente jobb, eller gjør ferdig den som stoppet, fra overleveringen. Jobben venter bare på sin egen økt når grensen snart åpner, eller når noe annet kan gjøres imens.
+- **Er den ene tom for uken,** bygger den andre alene. En ny agent som ikke har sett arbeidet, kontrollerer vanlige endringer, og rapporten sier at det var samme modell.
 - **Under 25 % igjen av fem timer:** start ikke noe stort. **Ved 15 %:** gjør ferdig delen, oppdater filen, stopp.
 - **Én stor jobb om gangen per modell.** Tre samtidig brukte en gang halvparten av fem timer på under ti minutter.
 - **Bytt roller fra jobb til jobb.** Codex bygger én og Claude leser gjennom, og så omvendt. Den som leser gjennom, får kravene, overleveringen og koden, ikke hele chatten. Den som bygget, er aldri den eneste som kontrollerer.
