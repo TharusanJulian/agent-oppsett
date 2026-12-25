@@ -91,6 +91,7 @@ Jeg har målt hva lange chatter koster, men ikke hvor mye hele oppsettet sparer.
 | `skills/team` | Én bygger, den andre leser gjennom |
 | `skills/fortsett` | Hva agenten kan gjøre når jeg ikke svarer, og hva den aldri kan |
 | `skills/ny-chat` | Overlevering til en ny chat, og måling av hva lange chatter koster |
+| `skills/skisse` | En klikkbar skisse før en ny skjerm bygges |
 | `.githooks`, `scripts` | Sperrene, med tester |
 | `eksempler` | Regler og CI du kan tilpasse |
 

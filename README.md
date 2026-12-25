@@ -91,6 +91,7 @@ I have measured what long chats cost, but not how much the whole setup saves. Th
 | `skills/team` | One builds, the other reviews |
 | `skills/fortsett` | What the agent may do when I do not answer, and what it never may ("fortsett" means "continue") |
 | `skills/ny-chat` | Handover to a new chat, and measuring what long chats cost ("ny chat" means "new chat") |
+| `skills/skisse` | A clickable sketch before a new screen is built ("skisse" means "sketch") |
 | `.githooks`, `scripts` | The barriers, with tests |
 | `eksempler` | Rules and CI you can adapt ("eksempler" means "examples") |
 
