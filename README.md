@@ -15,7 +15,7 @@ The goal is to build safely and get the most out of two ordinary subscriptions. 
 | What does a long chat cost? | About 4 times as much per response above 250,000 tokens as at 50,000–100,000 | 20,500 responses over six weeks |
 | Where does the usage go? | 58% of the input cost came from the third of the responses that were in the longest chats | The same responses |
 
-The last one surprised me the most. Everything in the chat is sent again for every response, so a new chat for each job is the easiest way I have to use less. Measure your own chats:
+The last one surprised me the most. Everything in the chat is sent again for every response, so a new chat for each job is the easiest way I have to use less. [The guide](guide/README.md) shows how I move a job from one chat to the next. Measure your own chats:
 
 ```sh
 python3 skills/ny-chat/chatkost.py
@@ -59,7 +59,7 @@ At most two write code at the same time, each in its own folder (`git worktree`)
 |---|---|
 | A file loses most of its content | Waiting for my yes |
 | A push straight to `main` | Review by the other model |
-| Code that fails the project's own checks | Running one heavy test suite at a time |
+| Code that fails the project's own checks | Starting the heavy tests through the queue |
 
 The barriers on my machine can be bypassed on purpose. To be completely firm, they have to be on the server too.
 
@@ -67,7 +67,7 @@ The barriers on my machine can be bypassed on purpose. To be completely firm, th
 
 1. **A document was almost emptied.** 96 lines became one, and nobody noticed until later. Now `scripts/diff-guard.mjs` stops a file that loses at least half its lines. If that is the intention, it has to be written down.
 2. **CI got expensive.** One month used about 9,200 minutes. Much of it was the same test twice, or tests that the change could not affect. Now the tests are chosen from what has changed, and the heavy ones run on my machine.
-3. **False test failures.** Two agents ran heavy tests at the same time, and the machine became too slow. The rule "one at a time" is still only text, and it has been broken since.
+3. **False test failures.** Two agents ran heavy tests at the same time, and the machine became too slow. The rule "one at a time" was broken again later, because it was only text. Now `scripts/one-at-a-time.py` puts heavy jobs in a queue, but the agent has to remember to use it.
 
 ## Usage
 
@@ -83,6 +83,7 @@ I have measured what long chats cost, but not how much the whole setup saves. Th
 
 | Folder | Contents |
 |---|---|
+| `guide` | When I switch chats, what a handover looks like, and how I use two quotas |
 | `skills/team` | One builds, the other reviews |
 | `skills/fortsett` | What the agent may do when I do not answer, and what it never may ("fortsett" means "continue") |
 | `skills/ny-chat` | Handover to a new chat, and measuring what long chats cost ("ny chat" means "new chat") |
@@ -99,7 +100,7 @@ You need Node 22 or newer, Python 3, Claude Code and optionally Codex.
 cp -R skills/* ~/.claude/skills/          # look first: overwrites skills with the same name
 git config core.hooksPath .githooks       # in your own repository, after copying .githooks and scripts
 node --test scripts/*.test.mjs
-python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py
+python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py
 ```
 
 In `skills/team/SKILL.md`, replace `<your-github-user>` with your own username.

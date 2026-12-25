@@ -15,7 +15,7 @@ Målet er å bygge trygt og få mest mulig ut av to vanlige abonnementer. Her li
 | Hva koster en lang chat? | Omtrent 4 ganger så mye per svar over 250 000 tokens som på 50 000–100 000 | 20 500 svar på seks uker |
 | Hvor går forbruket? | 58 % av kostnaden for det som sendes inn, kom fra den tredelen av svarene som lå i de lengste chattene | Samme svar |
 
-Det siste overrasket meg mest. Alt i chatten sendes inn på nytt for hvert svar, så en ny chat per jobb er det enkleste jeg kan gjøre for å bruke mindre. Mål dine egne chatter:
+Det siste overrasket meg mest. Alt i chatten sendes inn på nytt for hvert svar, så en ny chat per jobb er det enkleste jeg kan gjøre for å bruke mindre. [Veiledningen](guide/README.no.md) viser hvordan jeg flytter en jobb fra én chat til den neste. Mål dine egne chatter:
 
 ```sh
 python3 skills/ny-chat/chatkost.py
@@ -59,7 +59,7 @@ Høyst to skriver kode samtidig, hver i sin egen mappe (`git worktree`).
 |---|---|
 | En fil mister det meste av innholdet | Vente på mitt ja |
 | Push rett til `main` | Gjennomgang fra den andre modellen |
-| Kode som ikke består prosjektets egne sjekker | Kjøre én tung test om gangen |
+| Kode som ikke består prosjektets egne sjekker | Starte de tunge testene gjennom køen |
 
 Sperrene på maskinen kan omgås med vilje. Skal de være helt faste, må de ligge på serveren også.
 
@@ -67,7 +67,7 @@ Sperrene på maskinen kan omgås med vilje. Skal de være helt faste, må de lig
 
 1. **Et dokument ble nesten tømt.** 96 linjer ble til én, og ingen merket det før etterpå. Nå stopper `scripts/diff-guard.mjs` en fil som mister minst halvparten av linjene. Er det meningen, må det skrives ned.
 2. **CI ble dyrt.** På én måned gikk det rundt 9 200 minutter. Mye var samme test to ganger, eller tester som endringen ikke kunne påvirke. Nå velges testene etter hva som er endret, og de tunge kjøres på min maskin.
-3. **Falske testfeil.** To agenter kjørte tunge tester samtidig, og maskinen ble for treg. Regelen «én om gangen» er fortsatt bare tekst, og den er brutt etterpå.
+3. **Falske testfeil.** To agenter kjørte tunge tester samtidig, og maskinen ble for treg. Regelen «én om gangen» ble brutt igjen senere, fordi den bare var tekst. Nå setter `scripts/one-at-a-time.py` tunge jobber i kø, men agenten må huske å bruke det.
 
 ## Forbruk
 
@@ -83,6 +83,7 @@ Jeg har målt hva lange chatter koster, men ikke hvor mye hele oppsettet sparer.
 
 | Mappe | Innhold |
 |---|---|
+| `guide` | Når jeg bytter chat, hvordan en overlevering ser ut, og hvordan jeg bruker to kvoter |
 | `skills/team` | Én bygger, den andre leser gjennom |
 | `skills/fortsett` | Hva agenten kan gjøre når jeg ikke svarer, og hva den aldri kan |
 | `skills/ny-chat` | Overlevering til en ny chat, og måling av hva lange chatter koster |
@@ -97,7 +98,7 @@ Du trenger Node 22 eller nyere, Python 3, Claude Code og eventuelt Codex.
 cp -R skills/* ~/.claude/skills/          # se over først: overskriver skills med samme navn
 git config core.hooksPath .githooks       # i ditt eget repo, etter at du har kopiert .githooks og scripts
 node --test scripts/*.test.mjs
-python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py
+python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py
 ```
 
 Bytt `<your-github-user>` i `skills/team/SKILL.md` med ditt eget brukernavn.

@@ -1,0 +1,58 @@
+# Fra én chat til den neste
+
+[English](README.md)
+
+En agent vet bare det som står i chatten, og alt i chatten sendes på nytt for hvert svar. Derfor holder jeg chattene korte og skriver ned hvor jobben står. Slik gjør jeg det.
+
+## Hva jeg velger når
+
+| Situasjon | Hva jeg gjør | Hvorfor |
+|---|---|---|
+| Jobben er ferdig | `/clear`, eller en ny terminal | Neste jobb trenger ikke den gamle chatten |
+| Jobben er ikke ferdig, men chatten er lang | `/ny-chat`, så `/clear` | Status ligger i en fil jeg kan lese og rette |
+| Midt i noe som ikke kan deles opp | `/compact` | Agenten lager et sammendrag og fortsetter. Detaljer kan bli borte |
+| Mange filer å lete i, og jeg trenger bare svaret | En subagent med en liten modell | Filene blir i dens chat, ikke i min |
+| En kvote nærmer seg slutten | Den andre modellen fortsetter fra samme fil | Arbeidet stopper ikke halvveis |
+| Noe kjører i bakgrunnen | Venter med å bytte | Svaret kommer til chatten som startet det |
+
+Jeg bytter ved omtrent 150 000 tokens, eller når en jobb er ferdig.
+
+## Overleveringsfilen
+
+Én fil per jobb, høyst 60 linjer. Den skrives underveis, for en kvote kan ta slutt midt i en setning. Et oppdiktet eksempel:
+
+```md
+# Butikk: søk på forsiden
+
+Mål: kundene finner en vare på navn, også med skrivefeil.
+Neste steg: rett testen som feiler i search.test.ts. Mappe: ~/shop-search, gren feature/12-search.
+
+Ferdig og sjekket: selve søket (commit 4f1c2aa, 31 tester besto).
+Ikke testet: telefon. Hele testpakken er ikke kjørt.
+Igjen: 1) testen, 2) gjennomgang av den andre modellen, 3) hele testpakken.
+
+Godkjent: «ja, merge #12 når testene er grønne» (3. mars). Gjelder ikke release.
+Ubesvart: skal utsolgte varer vises?
+Lovet: si fra når det er bilder å se på.
+Feller: testdatabasen må startes først, ellers feiler alle testene.
+```
+
+To regler gjør at det virker:
+
+1. **Filen sier hva som var ment. Koden sier hva som er sant.** Neste agent sjekker `git status` og kjører testene før den fortsetter.
+2. **Godkjenninger siteres.** «Det var godkjent» er ikke nok. Neste agent må kunne se hva jeg sa ja til, og hva jeg ikke sa ja til.
+
+## Mest mulig ut av to abonnement
+
+- **Bruk først det som utløper først.** Kvote som er igjen når uken nullstilles, er borte.
+- **Under 25 % igjen av fem timer:** start ikke noe stort. **Ved 15 %:** gjør ferdig delen, oppdater filen, stopp.
+- **Én stor jobb om gangen per modell.** Tre samtidig brukte en gang halvparten av fem timer på under ti minutter.
+- **Spar aldri på risiko.** Innlogging, database, kontodata og penger får alltid en grundig gjennomgang. Er det ikke kvote til det, venter endringen.
+- **Et skript gjør tellingen.** `skills/team/kvote.py` koster ingen tokens. Å spørre en modell om hvilken modell du skal bruke, gjør det.
+
+## Når jeg er borte
+
+- Agenten kan følge sin egen anbefaling når jeg ikke svarer, men bare for ting som kan angres og som blir på min maskin. Se `skills/fortsett`.
+- Et ja gjelder én ting. Ja til merge er ikke ja til release.
+- Tunge tester venter på hverandre: `python3 scripts/one-at-a-time.py <kommando>`.
+- Jeg vil ha bilder av det som er bygget, ikke bare beskjed om at testene er grønne.
