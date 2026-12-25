@@ -72,6 +72,7 @@ Sperrene på maskinen kan omgås med vilje. Skal de være helt faste, må de lig
 ## Forbruk
 
 - `skills/team/kvote.py` leser hvor mye som er igjen hos begge, og foreslår modell. Den bruker verken nett eller en språkmodell.
+- `skills/team/codex_niva.py` starter Codex med modell og nivå som passer jobben og kvoten. Med `auto` ser den på filene som er endret: innlogging, tilganger, database og betaling får den sterkeste modellen, resten en rimeligere. Med `ln -s ~/.claude/skills/team/codex_niva.py ~/.local/bin/cx` blir det én kort kommando, `cx`.
 - `skills/team/kvotevakt.py` sier fra når en kvote nærmer seg slutten, så arbeidet kan gis videre i tide (macOS).
 - `skills/ny-chat` lagrer hvor jobben står, så neste jobb kan starte i en ren chat.
 - `skills/team/logg.py` teller hvor mange funn fra gjennomgangen som var ekte.
@@ -99,7 +100,7 @@ Du trenger Node 22 eller nyere, Python 3, Claude Code og eventuelt Codex.
 cp -R skills/* ~/.claude/skills/          # se over først: overskriver skills med samme navn
 git config core.hooksPath .githooks       # i ditt eget repo, etter at du har kopiert .githooks og scripts
 node --test scripts/*.test.mjs
-python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
+python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_codex_niva.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
 ```
 
 Bytt `<your-github-user>` i `skills/team/SKILL.md` med ditt eget brukernavn.

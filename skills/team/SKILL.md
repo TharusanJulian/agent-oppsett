@@ -24,9 +24,22 @@ If it cannot run, use the session's model and the default Codex model, say so in
 Follow it for the size of this task; do not recalculate or debate it. An explicit model choice from the user always wins.
 
 - **Claude:** this skill does not switch the session's model. If the recommendation differs from it, say so in one line before starting, with the exact command, e.g. `/model claude-sonnet-5-6` (and `/effort xhigh` if the effort matters), then continue without waiting. Typed like that, both are also saved as the default for new sessions; `/model` with no name, then `s` on the row, changes this session only.
-- **Codex:** pass the choice as `-m <model> --effort <level>`. "Can also build a second task" is only a suggestion to mention; the rules under "Two independent tasks" still apply.
+- **Codex:** the script below makes the choice. "Can also build a second task" is only a suggestion to mention; the rules under "Two independent tasks" still apply.
 - **`spar` for Codex:** review only risky changes, and say in the report when the review was skipped. **`stopp`:** skip the review and say so, or for Claude: hand over as described below, or wait for the reset.
 - **Never save quota on risk:** changes to login, permissions, migrations, account data or money always get a Codex review with the strongest Codex model at `high`, whatever the level. If the quota does not allow it, tell the user the review is missing and let them decide whether to wait.
+- **Always start Codex through the script; do not choose its model or effort by hand:** `/usr/bin/python3 "${CLAUDE_SKILL_DIR}/codex_niva.py" <job> exec …`. It picks both from the job and the quota, prints the choice, and passes the rest on to `codex`. Exit code 75 means that the quota is used up: follow the handover rules below.
+
+  | `<job>` | Use | Gives |
+  |---|---|---|
+  | `auto` | review of a change; it looks at the changed files in git | `kontroll`, `bygg` or `risiko` |
+  | `kontroll` | ordinary review, small build, text | `gpt-6.2-sol` at `medium` |
+  | `bygg` | large build, or fixes across many files | `gpt-6.2-sol` at `high`, or `medium` when the quota is low |
+  | `risiko` | login, permissions, migrations, account data, money | `gpt-6.3-astra` at `high`, also when the quota is low |
+  | `full` | one review of a large release, or a bug that has resisted two attempts; run it alone | `gpt-6.3-astra` at `xhigh`, or `high` under 50 % of the five hours or 40 % of the week |
+
+  `auto` judges by file names and size only. If the change is risky in a way the names do not show, write `risiko` yourself.
+
+- **Plan the week, not only the five hours.** One full five-hour window costs about 16 % of the Codex week (measured 25.12.2026), so a week holds about six. Split what is left of the week over the days until it resets. Spend above that only for the largest approved job, or on the last day.
 - **Use what is about to expire:** when a limit resets within the hour and approved work is waiting, start that work now instead of waiting for the reset. Pick a job that loses nothing if it is cut off: a read-only Codex review first, risky changes before others, then a small part of a build with a handover file. If it stops, resume it after the reset (point 5 under the handover). This goes before the 25 % rule below for read-only jobs only, and never permits starting work the user has not approved. While one heavy test suite holds the machine, reviews and writing code go on beside it.
 - Old or unknown figures: mention it in one line and go on. Unknown is not a reason to wait: a read-only review is a cheap way to find out.
 
@@ -77,7 +90,7 @@ Work on a branch or worktree as the repository rules say, never in a checkout th
 Commit locally on the feature branch only if the repository rules and the user allow it; otherwise review the working tree. Run from the checkout with the changes, with Bash `run_in_background: true`, and give the output file a unique name in a temporary folder:
 
 ```bash
-codex exec -m <model> --effort <level> --sandbox read-only -o "<tmp>/codex-review.md" "<prompt>" </dev/null
+/usr/bin/python3 "${CLAUDE_SKILL_DIR}/codex_niva.py" auto exec --sandbox read-only -o "<tmp>/codex-review.md" "<prompt>" </dev/null
 ```
 
 The prompt must contain:
@@ -125,7 +138,7 @@ Empty queue: say so, suggest up to three bounded open issues with a reason each,
 ## Two independent tasks
 
 Only when the user gives a second task after `|`, and the two do not touch the same files, migrations or shared types:
-- Create a separate worktree and branch for Codex, and run it there: `codex exec -m <model> --effort <level> --sandbox workspace-write -C "<worktree>" -o "<tmp>/codex-build.md" "<task, criteria, rules, 'do not push'>" </dev/null`, in the background.
+- Create a separate worktree and branch for Codex, and run it there: `/usr/bin/python3 "${CLAUDE_SKILL_DIR}/codex_niva.py" <kontroll, bygg or risiko> exec --sandbox workspace-write -C "<worktree>" -o "<tmp>/codex-build.md" "<task, criteria, rules, 'do not push'>" </dev/null`, in the background.
 - Build the first task yourself meanwhile.
 - Then swap: you review Codex's diff and run its tests, Codex reviews yours.
 - Two writing tracks at most. If they turn out to overlap, stop the second and do them in sequence.

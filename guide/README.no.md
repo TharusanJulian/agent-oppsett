@@ -75,6 +75,8 @@ To regler gjør at det virker:
 
 - **Bruk først det som utløper først.** Kvote som er igjen når uken eller de fem timene nullstilles, er borte. Er det godkjent arbeid og under en time til nullstilling, starter en gjennomgang som bare leser, med en gang. Ingenting går tapt om den stopper, og den kan fortsette etterpå.
 - **Ingen dødtid.** Når en modell stopper, ser jeg på hva den andre har igjen. Har den kvote, tar den neste godkjente jobb, eller gjør ferdig den som stoppet, fra overleveringen. Jobben venter bare på sin egen økt når grensen snart åpner, eller når noe annet kan gjøres imens.
+- **Nivået følger jobben, og et skript velger det.** Jeg hadde dette som en regel, og betalte likevel for den sterkeste modellen til å kontrollere vanlige tekster. Nå velger `codex_niva.py` modell og nivå, og sier hva den valgte. Ekstra høyt er bare for én stor gjennomgang, og bare når det er nok kvote igjen.
+- **Planlegg uken også.** Ett fullt femtimersvindu tok omtrent 16 % av Codex-uken min, så uken holder til omtrent seks.
 - **Er den ene tom for uken,** bygger den andre alene. En ny agent som ikke har sett arbeidet, kontrollerer vanlige endringer, og rapporten sier at det var samme modell.
 - **Under 25 % igjen av fem timer:** start ikke noe stort. **Ved 15 %:** gjør ferdig delen, oppdater filen, stopp.
 - **Én stor jobb om gangen per modell.** Tre samtidig brukte en gang halvparten av fem timer på under ti minutter.

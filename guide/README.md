@@ -75,6 +75,8 @@ Two rules make it work:
 
 - **Use first what expires first.** Quota that is left when the week or the five hours reset is gone. If there is approved work and a reset within the hour, start a read-only review now. It loses nothing if it is cut off, and it can be resumed after the reset.
 - **No idle time.** When one model is stopped, I look at what the other one has left. If it has quota, it takes the next approved job, or finishes the stopped one from the handover. The stopped job waits for its own session only when the limit opens soon, or when something else can be done meanwhile.
+- **The effort follows the job, and a script chooses it.** I had written this down as a rule, and still paid for the strongest model to check ordinary texts. Now `codex_niva.py` picks the model and effort, and says what it chose. Extra high is only for one large review, and only when enough quota is left.
+- **Plan the week too.** One full five-hour window took about 16 % of my Codex week, so the week holds about six.
 - **If one is out for the week,** the other builds alone. A new agent that has not seen the work reviews ordinary changes, and the report says that it was the same model.
 - **Under 25% left of the five hours:** start nothing large. **At 15%:** finish the part, update the file, stop.
 - **One large job at a time per model.** Three at once once used half of the five hours in under ten minutes.
