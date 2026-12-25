@@ -27,7 +27,8 @@ Follow it for the size of this task; do not recalculate or debate it. An explici
 - **Codex:** pass the choice as `-m <model> --effort <level>`. "Can also build a second task" is only a suggestion to mention; the rules under "Two independent tasks" still apply.
 - **`spar` for Codex:** review only risky changes, and say in the report when the review was skipped. **`stopp`:** skip the review and say so, or for Claude: hand over as described below, or wait for the reset.
 - **Never save quota on risk:** changes to login, permissions, migrations, account data or money always get a Codex review with the strongest Codex model at `high`, whatever the level. If the quota does not allow it, tell the user the review is missing and let them decide whether to wait.
-- Old or unknown figures: mention it in one line and go on.
+- **Use what is about to expire:** when a limit resets within the hour and approved work is waiting, start that work now instead of waiting for the reset. Pick a job that loses nothing if it is cut off: a read-only Codex review first, risky changes before others, then a small part of a build with a handover file. If it stops, resume it after the reset (point 5 under the handover). This goes before the 25 % rule below for read-only jobs only, and never permits starting work the user has not approved. While one heavy test suite holds the machine, reviews and writing code go on beside it.
+- Old or unknown figures: mention it in one line and go on. Unknown is not a reason to wait: a read-only review is a cheap way to find out.
 
 ### Handover: when a quota runs low
 

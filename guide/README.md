@@ -73,7 +73,7 @@ Two rules make it work:
 
 ## Getting the most out of two subscriptions
 
-- **Use first what expires first.** Quota that is left when the week resets is gone.
+- **Use first what expires first.** Quota that is left when the week or the five hours reset is gone. If there is approved work and a reset within the hour, start a read-only review now. It loses nothing if it is cut off, and it can be resumed after the reset.
 - **Under 25% left of the five hours:** start nothing large. **At 15%:** finish the part, update the file, stop.
 - **One large job at a time per model.** Three at once once used half of the five hours in under ten minutes.
 - **Swap roles from job to job.** Codex builds one and Claude reviews it, then the other way round. The reviewer reads the requirements, the handover and the code, not the whole chat. The one that built it never reviews it alone.
