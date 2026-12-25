@@ -63,16 +63,18 @@ Høyst to skriver kode samtidig, hver i sin egen mappe (`git worktree`).
 
 Sperrene på maskinen kan omgås med vilje. Skal de være helt faste, må de ligge på serveren også.
 
-## Tre ting som gikk galt
+## Fire ting som gikk galt
 
 1. **Et dokument ble nesten tømt.** 96 linjer ble til én, og ingen merket det før etterpå. Nå stopper `scripts/diff-guard.mjs` en fil som mister minst halvparten av linjene. Er det meningen, må det skrives ned.
 2. **CI ble dyrt.** På én måned gikk det rundt 9 200 minutter. Mye var samme test to ganger, eller tester som endringen ikke kunne påvirke. Nå velges testene etter hva som er endret, og de tunge kjøres på min maskin.
 3. **Falske testfeil.** To agenter kjørte tunge tester samtidig, og maskinen ble for treg. Regelen «én om gangen» ble brutt igjen senere, fordi den bare var tekst. Nå setter `scripts/one-at-a-time.py` tunge jobber i kø, men agenten må huske å bruke det.
+4. **Det ene abonnementet sto ubrukt.** Kvoteskriptet vurderte hver modell for seg. Det sa «spar» om Codex, selv om Codex hadde mest igjen, og Claude fikk begge byggejobbene. Jeg måtte påpeke det flere ganger. Nå sammenligner skriptet de to og sier hvem som bygger neste jobb, og en påminnelse kommer når agenten er i ferd med å gi jobben til feil modell.
 
 ## Forbruk
 
-- `skills/team/kvote.py` leser hvor mye som er igjen hos begge, og foreslår modell. Den bruker verken nett eller en språkmodell.
+- `skills/team/kvote.py` leser hvor mye som er igjen hos begge, og foreslår modell og hvem som bør bygge neste jobb. Den bruker verken nett eller en språkmodell.
 - `skills/team/codex_niva.py` starter Codex med modell og nivå som passer jobben og kvoten. Med `auto` ser den på filene som er endret: innlogging, tilganger, database og betaling får den sterkeste modellen, resten en rimeligere. Med `ln -s ~/.claude/skills/team/codex_niva.py ~/.local/bin/cx` blir det én kort kommando, `cx`.
+- `skills/team/bygger_hook.py` minner Claude Code på det når den er i ferd med å starte en agent selv om Codex har mest kvote igjen. Den stopper aldri noe. [Slik slår du den på](guide/README.no.md#påminnelsen-om-hvem-som-bygger).
 - `skills/team/kvotevakt.py` sier fra når en kvote nærmer seg slutten, så arbeidet kan gis videre i tide (macOS).
 - `skills/ny-chat` lagrer hvor jobben står, så neste jobb kan starte i en ren chat.
 - `skills/team/logg.py` teller hvor mange funn fra gjennomgangen som var ekte.
@@ -100,7 +102,7 @@ Du trenger Node 22 eller nyere, Python 3, Claude Code og eventuelt Codex.
 cp -R skills/* ~/.claude/skills/          # se over først: overskriver skills med samme navn
 git config core.hooksPath .githooks       # i ditt eget repo, etter at du har kopiert .githooks og scripts
 node --test scripts/*.test.mjs
-python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_codex_niva.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
+python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_bygger.py && python3 skills/team/test_codex_niva.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
 ```
 
 Bytt `<your-github-user>` i `skills/team/SKILL.md` med ditt eget brukernavn.

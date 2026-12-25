@@ -63,16 +63,18 @@ At most two write code at the same time, each in its own folder (`git worktree`)
 
 The barriers on my machine can be bypassed on purpose. To be completely firm, they have to be on the server too.
 
-## Three things that went wrong
+## Four things that went wrong
 
 1. **A document was almost emptied.** 96 lines became one, and nobody noticed until later. Now `scripts/diff-guard.mjs` stops a file that loses at least half its lines. If that is the intention, it has to be written down.
 2. **CI got expensive.** One month used about 9,200 minutes. Much of it was the same test twice, or tests that the change could not affect. Now the tests are chosen from what has changed, and the heavy ones run on my machine.
 3. **False test failures.** Two agents ran heavy tests at the same time, and the machine became too slow. The rule "one at a time" was broken again later, because it was only text. Now `scripts/one-at-a-time.py` puts heavy jobs in a queue, but the agent has to remember to use it.
+4. **One subscription stood unused.** The quota script judged each model by itself. It said "save" about Codex, although Codex had the most left, and Claude got both build jobs. I had to point it out, several times. Now the script compares the two and names the next builder, and a hook reminds the agent when it is about to give the job to the wrong one.
 
 ## Usage
 
-- `skills/team/kvote.py` reads how much is left of both quotas and suggests a model. It uses neither the network nor a language model.
+- `skills/team/kvote.py` reads how much is left of both quotas and suggests a model and who should build next. It uses neither the network nor a language model.
 - `skills/team/codex_niva.py` starts Codex with a model and effort that fit the job and the quota. With `auto` it looks at the changed files: login, permissions, database or payments get the strongest model, the rest a cheaper one. With `ln -s ~/.claude/skills/team/codex_niva.py ~/.local/bin/cx` it is one short command, `cx`.
+- `skills/team/bygger_hook.py` reminds Claude Code when it is about to start an agent although Codex has the most quota left. It never stops anything. [How to turn it on](guide/README.md#the-reminder-about-who-builds).
 - `skills/team/kvotevakt.py` warns when a quota is running low, so the work can be handed over in time (macOS).
 - `skills/ny-chat` saves where the job stands, so the next one can start in a clean chat.
 - `skills/ny-chat/neste_chat.py` tells the new chat where the handover is, right after `/clear`.
@@ -102,7 +104,7 @@ You need Node 22 or newer, Python 3, Claude Code and optionally Codex.
 cp -R skills/* ~/.claude/skills/          # look first: overwrites skills with the same name
 git config core.hooksPath .githooks       # in your own repository, after copying .githooks and scripts
 node --test scripts/*.test.mjs
-python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_codex_niva.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
+python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_bygger.py && python3 skills/team/test_codex_niva.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
 ```
 
 In `skills/team/SKILL.md`, replace `<your-github-user>` with your own username.

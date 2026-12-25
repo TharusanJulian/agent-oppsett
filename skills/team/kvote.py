@@ -97,7 +97,7 @@ def recommend(tool, lvl):
         "normal": {"krevende": pick("codex_sterk", "high"), "vanlig": pick("codex_rimelig", "medium"),
                    "tekst": f"{s} high på risikable endringer, ellers {r} medium"},
         "spar": {"krevende": pick("codex_rimelig", "medium"), "vanlig": None,
-                 "tekst": f"{r} medium, bare på risikable endringer"},
+                 "tekst": f"{r} medium, bare på risikable endringer. Kan bygge når linja «Neste byggejobb» sier det"},
         "stopp": {"krevende": None, "vanlig": None,
                   "tekst": "hopp over Codex-review, og si fra om det"},
     }[lvl]
@@ -213,6 +213,27 @@ def when(ts, now):
     return f"kl. {clock}" if t.date() == today.date() else f"{WEEKDAYS[t.weekday()]} {t.day}.{t.month}. kl. {clock}"
 
 
+def next_builder(result):
+    """Hvem som bør få neste byggejobb: den med mest igjen i sitt trangeste vindu. (verktøy, begrunnelse) eller None."""
+    room = {}
+    for tool in ("claude", "codex"):
+        a = result[tool]
+        if a["ukjent"] or a["nivå"] == "stopp" or a["fem_timer"]["igjen_prosent"] < 25:
+            continue
+        room[tool] = min(a["fem_timer"]["igjen_prosent"], a["uke"]["igjen_prosent"])
+    if not room:
+        return None
+    if len(room) == 2 and abs(room["claude"] - room["codex"]) < 10:
+        # Omtrent likt: bruk den som nullstilles først, for den kvoten forsvinner tidligst.
+        best = min(room, key=lambda t: result[t]["uke"]["nullstilles"])
+        return best, "omtrent likt igjen, og uka nullstilles først"
+    best = max(room, key=room.get)
+    if len(room) == 1:
+        return best, "den andre er nesten tom, eller tallene mangler"
+    other = "codex" if best == "claude" else "claude"
+    return best, f"{room[best]} % igjen i det trangeste vinduet, mot {room[other]} %"
+
+
 def describe(label, w, now):
     if w is None:
         return f"{label} ukjent"
@@ -228,6 +249,10 @@ def render(result, now):
         old = f" [gamle tall, {a['alder_timer']:.0f} t]" if a["gammel"] else ""
         lines.append(f"{name}: {head} – {describe('uke', a['uke'], now)}, {describe('5 t', a['fem_timer'], now)}{old}")
         lines.append(f"  {job}: {a['anbefaling']['tekst']}")
+    builder = next_builder(result)
+    if builder:
+        name = {"claude": "Claude", "codex": "Codex"}[builder[0]]
+        lines[-1] += f". Neste byggejobb: {name} ({builder[1]}), den andre gjennomgår"
     return "\n".join(lines)
 
 
@@ -238,7 +263,8 @@ def main(argv, home=None, now=None):
         "claude": assess("claude", read_claude(home / ".claude/state/statusline-last.json"), now),
         "codex": assess("codex", read_codex(home / ".codex/sessions"), now),
     }
-    print(json.dumps(result, ensure_ascii=False, indent=2) if "--json" in argv else render(result, now))
+    result_json = {**result, "neste_bygger": (next_builder(result) or (None,))[0]}
+    print(json.dumps(result_json, ensure_ascii=False, indent=2) if "--json" in argv else render(result, now))
 
 
 if __name__ == "__main__":

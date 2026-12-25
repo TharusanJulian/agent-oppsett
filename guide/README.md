@@ -74,6 +74,7 @@ Two rules make it work:
 ## Getting the most out of two subscriptions
 
 - **Use first what expires first.** Quota that is left when the week or the five hours reset is gone. If there is approved work and a reset within the hour, start a read-only review now. It loses nothing if it is cut off, and it can be resumed after the reset.
+- **The one with the most left builds.** The script compares the tightest window of each. If they are about equal, the one that resets first builds, because that quota disappears first. The other one reviews.
 - **No idle time.** When one model is stopped, I look at what the other one has left. If it has quota, it takes the next approved job, or finishes the stopped one from the handover. The stopped job waits for its own session only when the limit opens soon, or when something else can be done meanwhile.
 - **The effort follows the job, and a script chooses it.** I had written this down as a rule, and still paid for the strongest model to check ordinary texts. Now `codex_niva.py` picks the model and effort, and says what it chose. Extra high is only for one large review, and only when enough quota is left.
 - **Plan the week too.** One full five-hour window took about 16 % of my Codex week, so the week holds about six.
@@ -90,3 +91,18 @@ Two rules make it work:
 - A yes covers one thing. Yes to merging is not yes to release.
 - Heavy tests wait for each other: `python3 scripts/one-at-a-time.py <command>`.
 - I want pictures of what was built, not only a message that the tests are green.
+
+## The reminder about who builds
+
+Add this to `hooks` in `~/.claude/settings.json`. If `PreToolUse` is already there, add the object to its list. It applies to all your projects, and stays silent unless Codex should build.
+
+```json
+"PreToolUse": [
+  {
+    "matcher": "Agent",
+    "hooks": [
+      { "type": "command", "command": "python3 ~/.claude/skills/team/bygger_hook.py", "timeout": 10 }
+    ]
+  }
+]
+```
