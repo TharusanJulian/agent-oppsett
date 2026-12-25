@@ -1,0 +1,117 @@
+# How I work with Claude Code and Codex
+
+[Norsk](README.no.md)
+
+I build an app with two AI agents. Usually one of them builds, and the other reads the code and looks for bugs. I decide what gets built and what gets released.
+
+The goal is to build safely and get the most out of two ordinary subscriptions. This repository holds the rules, skills and checks I use, without the code of the app. It is a setup that works for me, not a finished package.
+
+## What I have measured
+
+| Question | Answer | Based on |
+|---|---|---|
+| Does an extra review find real bugs? | 19 of 27 findings were real | Three larger jobs |
+| What still got through? | 3 mistakes, among them English text in a Norwegian app | The same log |
+| What does a long chat cost? | About 4 times as much per response above 250,000 tokens as at 50,000–100,000 | 20,500 responses over six weeks |
+| Where does the usage go? | 58% of the input cost came from the third of the responses that were in the longest chats | The same responses |
+
+The last one surprised me the most. Everything in the chat is sent again for every response, so a new chat for each job is the easiest way I have to use less. Measure your own chats:
+
+```sh
+python3 skills/ny-chat/chatkost.py
+```
+
+The figures use the weights from the [API prices](https://platform.claude.com/docs/en/about-claude/pricing). What the model writes is not included, and a subscription may count differently. Long chats may also have had harder jobs.
+
+## The flow
+
+```mermaid
+flowchart TD
+    A[I choose an issue] --> B[The lead agent makes a plan]
+    B -->|login, database, money| C{I say yes}
+    B -->|ordinary change| D[Own branch: code and tests]
+    C --> D
+    D --> E[Checks before commit]
+    E --> F[The other model reviews]
+    F -->|real bug| D
+    F --> G[Full test run on my machine]
+    G --> H{I say yes}
+    H --> I[Staging]
+    I --> J{I try it and say yes}
+    J --> K[Production]
+```
+
+## Who decides what
+
+| Who | What |
+|---|---|
+| Me | What gets built, and everything that leaves my machine: merge, release, database, money |
+| The lead agent | Plan, code, tests, and which findings are real |
+| The other model | Reviews without being able to edit, or builds a separate part |
+
+At most two write code at the same time, each in its own folder (`git worktree`).
+
+## The most important thing I have learned
+
+**A rule in text is a wish. A rule in code is a barrier.** Agents can miss text. So a mistake that happens twice becomes a check, not another sentence.
+
+| Stopped by code | Only text |
+|---|---|
+| A file loses most of its content | Waiting for my yes |
+| A push straight to `main` | Review by the other model |
+| Code that fails the project's own checks | Running one heavy test suite at a time |
+
+The barriers on my machine can be bypassed on purpose. To be completely firm, they have to be on the server too.
+
+## Three things that went wrong
+
+1. **A document was almost emptied.** 96 lines became one, and nobody noticed until later. Now `scripts/diff-guard.mjs` stops a file that loses at least half its lines. If that is the intention, it has to be written down.
+2. **CI got expensive.** One month used about 9,200 minutes. Much of it was the same test twice, or tests that the change could not affect. Now the tests are chosen from what has changed, and the heavy ones run on my machine.
+3. **False test failures.** Two agents ran heavy tests at the same time, and the machine became too slow. The rule "one at a time" is still only text, and it has been broken since.
+
+## Usage
+
+- `skills/team/kvote.py` reads how much is left of both quotas and suggests a model. It uses neither the network nor a language model.
+- `skills/team/kvotevakt.py` warns when a quota is running low, so the work can be handed over in time (macOS).
+- `skills/ny-chat` saves where the job stands, so the next one can start in a clean chat.
+- `skills/ny-chat/chatkost.py` shows what long chats cost.
+- `skills/team/logg.py` counts how many review findings were real.
+
+I have measured what long chats cost, but not how much the whole setup saves. That would take the same job done with and without it.
+
+## What is where
+
+| Folder | Contents |
+|---|---|
+| `skills/team` | One builds, the other reviews |
+| `skills/fortsett` | What the agent may do when I do not answer, and what it never may ("fortsett" means "continue") |
+| `skills/ny-chat` | Handover to a new chat, and measuring what long chats cost ("ny chat" means "new chat") |
+| `.githooks`, `scripts` | The barriers, with tests |
+| `eksempler` | Rules and CI you can adapt ("eksempler" means "examples") |
+
+The skills are written in English. The Python scripts print Norwegian, and the example rules are in Norwegian.
+
+## Try it
+
+You need Node 22 or newer, Python 3, Claude Code and optionally Codex.
+
+```sh
+cp -R skills/* ~/.claude/skills/          # look first: overwrites skills with the same name
+git config core.hooksPath .githooks       # in your own repository, after copying .githooks and scripts
+node --test scripts/*.test.mjs
+python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py
+```
+
+In `skills/team/SKILL.md`, replace `<your-github-user>` with your own username.
+
+The quota figures for Claude need the status line to save them in `~/.claude/state/statusline-last.json`. Without that file `kvote.py` answers "ukjent" (unknown), and the rest still works. The vendors have not documented these file formats, and they may change.
+
+## Weaknesses
+
+- Review and approval are rules in text. An agent can skip them.
+- Two models can miss the same bug. I still have to try the app myself.
+- Rules in several places drift apart. I found a copy of my own where the names of the agents had been swapped.
+
+## License
+
+[MIT](LICENSE)

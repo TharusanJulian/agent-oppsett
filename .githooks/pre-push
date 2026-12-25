@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      printf '%s\n' "Push to $remote_ref is blocked. Use an issue branch and PR to staging." >&2
+      exit 1
+      ;;
+  esac
+done

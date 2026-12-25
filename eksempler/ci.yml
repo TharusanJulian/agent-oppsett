@@ -1,0 +1,28 @@
+# Example. Copy to .github/workflows/ci.yml and adapt.
+name: CI
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true # a new push replaces the old run
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4 # pin to a commit SHA in a real project
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Stop accidental large deletions
+        run: node scripts/diff-guard.mjs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+      - name: Test the guards
+        run: node --test scripts/*.test.mjs

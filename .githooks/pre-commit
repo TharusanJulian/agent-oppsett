@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+cd "$(git rev-parse --show-toplevel)"
+
+git diff --cached --check
+node scripts/diff-guard.mjs --staged
+# Add your project's own checks here, for example:
+# pnpm lint
+# pnpm typecheck
+# pnpm test
