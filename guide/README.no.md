@@ -17,6 +17,35 @@ En agent vet bare det som står i chatten, og alt i chatten sendes på nytt for 
 
 Jeg bytter ved omtrent 150 000 tokens, eller når en jobb er ferdig.
 
+`/clear` alene husker ingenting om jobben. Bare de faste reglene, minnet og filene følger med. Med en liten hook holder det med to kommandoer og to ord:
+
+1. `/ny-chat` skriver overleveringen.
+2. `/clear` tømmer chatten. Hooken forteller den nye chatten hvilken fil den skal lese.
+3. «gå videre», så leser agenten filen og fortsetter.
+
+Hooken ligger i `~/.claude/settings.json`. Har du hooks der fra før, legger du denne ved siden av:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/skills/ny-chat/neste_chat.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Den sier ingenting etter en vanlig `/clear`, så et nytt tema starter fortsatt tomt.
+
 ## Overleveringsfilen
 
 Én fil per jobb, høyst 60 linjer. Den skrives underveis, for en kvote kan ta slutt midt i en setning. Et oppdiktet eksempel:
@@ -47,6 +76,7 @@ To regler gjør at det virker:
 - **Bruk først det som utløper først.** Kvote som er igjen når uken nullstilles, er borte.
 - **Under 25 % igjen av fem timer:** start ikke noe stort. **Ved 15 %:** gjør ferdig delen, oppdater filen, stopp.
 - **Én stor jobb om gangen per modell.** Tre samtidig brukte en gang halvparten av fem timer på under ti minutter.
+- **Bytt roller fra jobb til jobb.** Codex bygger én og Claude leser gjennom, og så omvendt. Den som leser gjennom, får kravene, overleveringen og koden, ikke hele chatten. Den som bygget, er aldri den eneste som kontrollerer.
 - **Spar aldri på risiko.** Innlogging, database, kontodata og penger får alltid en grundig gjennomgang. Er det ikke kvote til det, venter endringen.
 - **Et skript gjør tellingen.** `skills/team/kvote.py` koster ingen tokens. Å spørre en modell om hvilken modell du skal bruke, gjør det.
 

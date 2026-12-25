@@ -75,6 +75,7 @@ Sperrene på maskinen kan omgås med vilje. Skal de være helt faste, må de lig
 - `skills/team/kvotevakt.py` sier fra når en kvote nærmer seg slutten, så arbeidet kan gis videre i tide (macOS).
 - `skills/ny-chat` lagrer hvor jobben står, så neste jobb kan starte i en ren chat.
 - `skills/team/logg.py` teller hvor mange funn fra gjennomgangen som var ekte.
+- `skills/ny-chat/neste_chat.py` forteller den nye chatten hvor overleveringen ligger, rett etter `/clear`.
 - `skills/ny-chat/chatkost.py` viser hva lange chatter koster.
 
 Jeg har målt hva lange chatter koster, men ikke hvor mye hele oppsettet sparer. Til det trengs samme jobb gjort med og uten.
@@ -98,7 +99,7 @@ Du trenger Node 22 eller nyere, Python 3, Claude Code og eventuelt Codex.
 cp -R skills/* ~/.claude/skills/          # se over først: overskriver skills med samme navn
 git config core.hooksPath .githooks       # i ditt eget repo, etter at du har kopiert .githooks og scripts
 node --test scripts/*.test.mjs
-python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py
+python3 scripts/test_one_at_a_time.py && python3 skills/team/test_kvote.py && python3 skills/team/test_logg.py && python3 skills/ny-chat/test_chatkost.py && python3 skills/ny-chat/test_neste_chat.py
 ```
 
 Bytt `<your-github-user>` i `skills/team/SKILL.md` med ditt eget brukernavn.

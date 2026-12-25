@@ -17,6 +17,35 @@ An agent only knows what is in the chat, and everything in the chat is sent agai
 
 I switch at about 150,000 tokens, or when a job is finished.
 
+`/clear` on its own remembers nothing about the job. Only the fixed rules, the memory and the files follow along. With a small hook, two commands and two words are enough:
+
+1. `/ny-chat` writes the handover.
+2. `/clear` empties the chat. The hook tells the new chat which file to read.
+3. "gå videre" ("go on"), and the agent reads the file and continues.
+
+The hook goes in `~/.claude/settings.json`. If you already have hooks there, add this one next to them:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/skills/ny-chat/neste_chat.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+It says nothing after an ordinary `/clear`, so a new subject still starts empty.
+
 ## The handover file
 
 One file per job, at most 60 lines. It is written along the way, because a quota can end in the middle of a sentence. A made-up example:
@@ -47,6 +76,7 @@ Two rules make it work:
 - **Use first what expires first.** Quota that is left when the week resets is gone.
 - **Under 25% left of the five hours:** start nothing large. **At 15%:** finish the part, update the file, stop.
 - **One large job at a time per model.** Three at once once used half of the five hours in under ten minutes.
+- **Swap roles from job to job.** Codex builds one and Claude reviews it, then the other way round. The reviewer reads the requirements, the handover and the code, not the whole chat. The one that built it never reviews it alone.
 - **Never save on risk.** Login, database, account data and money always get a thorough review. If there is no quota for it, the change waits.
 - **A script does the counting.** `skills/team/kvote.py` costs no tokens. Asking a model which model to use does.
 

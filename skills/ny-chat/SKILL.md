@@ -29,11 +29,18 @@ List what still runs from this chat: background commands, subagents, Codex jobs,
 
 Lasting preferences belong in memory or CLAUDE.md, not here.
 
-## 3. Give the user one line
+## 3. Make it ready, and tell the user
 
-End with where to type it and a line to paste:
+```bash
+python3 ~/.claude/skills/ny-chat/neste_chat.py sett ~/.claude/handover/<file>.md
+```
 
-> Skriv `/clear`, eller åpne en ny terminal i `<folder>` og start `claude`. Lim så inn:
+This tells the next chat which file to read. It counts for 30 minutes and is used once, by the next `/clear` in any terminal. End with:
+
+> Skriv `/clear`, og så `gå videre`.
+
+If the script fails, or `~/.claude/settings.json` has no `SessionStart` hook that runs it, or the user wants a new terminal instead of `/clear`, give a line to paste:
+
 > `Les ~/.claude/handover/<file>.md og fortsett med neste steg.`
 
 You cannot clear the chat or open the new one yourself. Do not say that you did.
