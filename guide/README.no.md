@@ -15,7 +15,7 @@ En agent vet bare det som står i chatten, og alt i chatten sendes på nytt for 
 | En kvote nærmer seg slutten | Den andre modellen fortsetter fra samme fil | Arbeidet stopper ikke halvveis |
 | Noe kjører i bakgrunnen | Venter med å bytte | Svaret kommer til chatten som startet det |
 
-Jeg bytter ved omtrent 150 000 tokens, eller når en jobb er ferdig.
+Jeg bytter ved omtrent 150 000 tokens, eller når en jobb er ferdig. Jeg glemte det stadig, så nå minner [et lite skript](#påminnelsen-om-en-ny-chat) meg på det.
 
 `/clear` alene husker ingenting om jobben. Bare de faste reglene, minnet og filene følger med. Med en liten hook holder det med to kommandoer og to ord:
 
@@ -92,6 +92,14 @@ To regler gjør at det virker:
 - Tunge tester venter på hverandre: `python3 scripts/one-at-a-time.py <kommando>`.
 - Jeg vil ha bilder av det som er bygget, ikke bare beskjed om at testene er grønne.
 
+## Før jeg blir bedt om et ja
+
+- **Se på det først.** Agenten legger den ekte komponenten på en liten egen side og tar bilder på telefon og PC. Det tar sekunder, og finner det testene ikke ser. Et teppe var for kantete og et badegulv altfor sterkt i fargen, selv om alle testene var grønne.
+- **Test det som skal ut.** Nettleserprøvene kjører mot den ferdig bygde appen, ikke utviklingsserveren. Det er mer stabilt, og det er den folk skal bruke.
+- **Se på hele endringen.** Lista over commits og filer viser om grenen inneholder mer enn spørsmålet sier.
+- **Si hva som ikke er prøvd.** «Innloggingssiden svarer, men jeg har ikke klikket gjennom den» er nyttigere enn «ferdig».
+- **Sjekk faget også.** To modeller som er enige, kan begge ta feil om en muskel eller et næringsstoff. `skills/fagsjekk` krever en kilde for hvert funn.
+
 ## Påminnelsen om hvem som bygger
 
 Legg dette under `hooks` i `~/.claude/settings.json`. Finnes `PreToolUse` fra før, legger du objektet inn i den lista. Det gjelder alle prosjektene dine, og sier ingenting med mindre Codex bør bygge.
@@ -106,3 +114,21 @@ Legg dette under `hooks` i `~/.claude/settings.json`. Finnes `PreToolUse` fra f�
   }
 ]
 ```
+
+## Påminnelsen om en ny chat
+
+Denne skal også under `hooks`. Finnes `UserPromptSubmit` fra før, legger du objektet inn i den lista.
+
+```json
+"UserPromptSubmit": [
+  {
+    "hooks": [
+      { "type": "command", "command": "python3 ~/.claude/skills/ny-chat/chatvakt.py", "timeout": 10 }
+    ]
+  }
+]
+```
+
+Jeg ser én linje når chatten passerer 150 000 tokens, og én til for hver 100 000 etter det. Agenten får beskjed ved hver melding så lenge chatten er lang, også etter et sammendrag, så den kan spørre før den starter en ny, stor jobb. Spørsmål og små endringer går som vanlig.
+
+Skriptet leser bare tallene for lengde i Claude Codes egen logg, og stopper aldri en melding. Grensene står øverst i filen. Om en jobb er «stor», må agenten fortsatt vurdere selv.
